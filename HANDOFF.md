@@ -29,10 +29,11 @@ it with `gh pr merge <n> --squash --admin`. No PR is open; `main` (`9b8773e`) is
   `make diagrams` was built and dropped by the owner.
 - **CI runs on Ubuntu 26 now:** `main`'s run 49470644459 ran on `ubuntu-26.04` and passed.
   The tag-only `docker` job has not run there yet.
-- **Local Renovate CLI:** 45.x needs node `^24.22.3`; this host's mise node (`node = "24"`)
-  is 24.21.0, so `npx renovate --platform=local` exits 1 ("Unsupported node environment")
-  after printing its lookup. `mise upgrade node` should fix it (not run). `make
-  renovate-validate` passes as is.
+- **Local Renovate CLI:** 45.x needs node `^24.22.3`. `.mise.toml` pins only `node = "24"`, so
+  each host keeps whatever 24.x it installed; on 24.21.0 `npx renovate --platform=local` exited 1
+  ("Unsupported node environment"). On this host `mise upgrade node` moved it to 24.24.0, and
+  the pinned CLI (45.30.3) now runs `--dry-run=lookup` with exit 0. Another host may need the
+  same upgrade.
 - **Unchanged rules:** `k8s/golang-web.yaml` pins 0.0.5; deploy `main`, never a release tag;
   after every release, merge Renovate's `golang-web image` PR yourself once its `static-check`
   (`make check-image-pin`) is green, and never `--admin` it past a red one. vks door A stays
