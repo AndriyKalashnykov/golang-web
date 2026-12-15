@@ -42,23 +42,18 @@ it with `gh pr merge <n> --squash --admin`. No PR is open; `main` (`9b8773e`) is
 
 0. **In progress since 2026-10-10: the `vks/` end-to-end story.** Plan, decisions and phases:
    [vks/PLAN.md](vks/PLAN.md). Start at the first phase not marked done there.
-1. **Close two CLAUDE.md backlog entries that have now been seen in production:**
-   *`ubuntu-latest` moves to Ubuntu 26* (run 49470644459 above; the `docker` job on Ubuntu 26
-   moves to item 2), and *A Go release reached go.mod before its Docker image existed* (#497
-   changed all three files in one PR). Keep that entry's "Still open" part (an index pinned
-   before Docker Hub adds arm64) as its own entry.
-2. **At the next tag:** read the `docker` job's `Smoke test` step; it is the first run of
+1. **At the next tag:** read the `docker` job's `Smoke test` step; it is the first run of
    `make image-smoke` in CI, the first release signed with `.mise.toml`'s cosign (now 3.1.6,
    installed by mise-action), and the first `docker` job on Ubuntu 26. The `Check the cosign
    on PATH` and `Verify the signature` steps must pass, or no tag is published. Then, on
    Renovate's `golang-web image` PR: `gh pr view <n> --json autoMergeRequest` is null while it
    is open, and its `static-check` log shows `check-image-pin` passing for the new version
    before you merge it.
-3. **When a C4-PlantUML release includes #422:** bump `C4_PLANTUML_VERSION` and the `.puml`
+2. **When a C4-PlantUML release includes #422:** bump `C4_PLANTUML_VERSION` and the `.puml`
    `!include` URL to it, delete the PlantUML cap in `renovate.json`, then on Renovate's PlantUML
    PR run `make diagrams` and check the PNG has no banner before committing.
    Watch: `gh pr view 422 --repo plantuml-stdlib/C4-PlantUML --json state`.
-4. **Next README walk** (needs the owner's machines). These paths have never been walked:
+3. **Next README walk** (needs the owner's machines). These paths have never been walked:
    - the Debian fallback when `sudo` is missing (`su -c …`);
    - a bare Mac, from the Homebrew installer on;
    - the blocks pasted into macOS `/bin/bash` 3.2;
