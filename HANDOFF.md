@@ -4,69 +4,60 @@ Resume point for work on this repo. Durable facts and the backlog are in [CLAUDE
 the VKS runbook has its own [vks/HANDOFF.md](vks/HANDOFF.md). Keep this file short: replace its
 content when the state changes, do not append history (git has it).
 
-## State — 2026-10-20
+## State — 2026-12-15
 
 **v0.0.5 is released and signed** (`0.0.5`, `0.0`, `0`, `latest` = `sha256:cbd47f21…565d`, amd64 +
 arm64; `cosign verify` passes for the v0.0.5 identity and fails for v0.0.4). It closes `/shutdown`:
-the image serves it only with `ENABLE_SHUTDOWN=true` (run on amd64 with podman and docker; arm64
-compared statically, not run). `/healthz` reports the real build time. **`main` is protected**:
-`static-check`, `build` and `test` are required and the branch must be up to date. A PR that
-touches only files CI ignores (this file, README.md) gets no checks; merge it with
-`gh pr merge <n> --squash --admin`.
+the image serves it only with `ENABLE_SHUTDOWN=true`. `/healthz` reports the real build time.
+**`main` is protected**: `static-check`, `build` and `test` are required and the branch must be
+up to date. A PR that touches only files CI ignores (this file, README.md) gets no checks; merge
+it with `gh pr merge <n> --squash --admin`. No PR is open; `main` (`9b8773e`) is green.
 
-- **The release path now checks the image:** the tag-only `docker` job's smoke test is
-  `make image-smoke`, which fails if the image serves `/shutdown` by default (proven against the
-  published 0.0.4 and 0.0.5, on both engines). It first runs on the next tag.
-- **`k8s/golang-web.yaml` pins 0.0.5.** A cluster that was given 0.0.4 keeps it until the
-  manifest is applied again; the README and the vks guides say so.
-- **vks door A:** the owner kept ClusterIP + port-forward as the default after 0.0.5.
-- **Deploy `main`, never a release tag** (owner, 2026-10-16): a tag's `k8s/` names the release
-  before it. Documented in the README and `vks/ARGOCD-app.md`.
-- **After every release, merge Renovate's `golang-web image` PR yourself** (owner, 2026-10-16):
-  the self-image no longer automerges. Its `static-check` runs `make check-image-pin`, which
-  fails unless the pin is the signed release (CLAUDE.md backlog, *Why it is not automerged*).
-  Never `--admin` that PR past a red `static-check`, even one reported as infrastructure: rerun
-  it until the check gives a verdict. `static-check` now needs ghcr.io and Sigstore's TUF CDN.
-- **README rewritten for first-time users** (#374, #378, 2026-10-19). Prerequisites now come as
-  one section per tested OS, in install order. The README also gains a tool-check block, a
-  `cosign verify` block for the release in `version.txt`, and Expect text for `make build`,
-  `make test` and `make run`. Four adversaries reviewed it (Docker, K8s, shell, a first-time
-  walker), and their findings are fixed. Tried on this host: the tool check and the cosign
-  block, in bash and zsh, and both cosign failures. The README was not walked on a clean
-  machine after the rewrite. Its *Tested platforms* table still records the 2026-10-06 walks.
-- **README prerequisites say what to do and when** (#381, #383, #385, 2026-10-20). *Tested
-  platforms* lists only OS and architecture. The setup blocks detect the shell, OS and engine
-  (one block, not one per variant): the brew PATH and mise blocks write the startup file the
-  login shell reads, and on Ubuntu/Debian a block reads apt's podman version and names the
-  engine to install. Run in bash and zsh against stand-in `brew`, `apt-cache` and `uname`; not
-  on a Mac, and not pasted into an interactive terminal.
-- **Go 1.27.3 everywhere** (#384). Renovate's PR stalled: Go's release reached go.mod and
-  `.mise.toml` two hours before Docker Hub had the image, so the Dockerfile was bumped by hand on
-  its branch. `renovate.json` now reads all three Go pins from Docker Hub's `golang` tags
-  (CLAUDE.md backlog, *A Go release reached go.mod before its Docker image existed*).
-- **`make image-push` advice on arm64 Linux** (#377): it says podman 5 or newer, not 5.8.
-  Shown with a stand-in podman and `uname`, never on a real arm64 machine. `vks/SETUP.md` and
-  `vks/TROUBLESHOOTING.md` were changed to match.
+- **Go 1.27.5 everywhere** (#495, by hand). `main` had been failing `vulncheck` on GO-2026-7052
+  (net/http/internal/http2) and GO-2026-7038 (encoding/json), so every PR failed
+  `static-check`. Renovate opened its own `renovate/go-toolchain` PR (#497) a minute later,
+  changing go.mod, `.mise.toml` and the Dockerfile together; it auto-closed when #495 merged.
+- **PlantUML is held at 1.2026.9** (#498): `renovate.json` caps it below 1.2026.10, which draws a
+  deprecation banner into the C4 diagram (plantuml-stdlib/C4-PlantUML#423). The fix is
+  C4-PlantUML PR #422; a review comment pointing out three doc problems in it was posted from
+  the owner's account. The CLAUDE.md backlog entry has the steps to remove the cap.
+- **Tool bumps** (#484, Renovate): mise 2026.12.6, golangci-lint 2.16.0, shellcheck 0.12.0,
+  hadolint 2.16.1, trivy 0.77.0, govulncheck 1.11.0, act 0.2.99, helm 4.3.3, cosign 3.1.6,
+  Renovate CLI 45.30.2. Renovate is running and merges its own PRs.
+- **The C4 pin is complete** (#499): a claim that `v2.14.0` pulls C4 files from `master` was
+  wrong and is closed as refuted in CLAUDE.md. A change that fetched the C4 files for
+  `make diagrams` was built and dropped by the owner.
+- **CI runs on Ubuntu 26 now:** `main`'s run 49470644459 ran on `ubuntu-26.04` and passed.
+  The tag-only `docker` job has not run there yet.
+- **Local Renovate CLI:** 45.x needs node `^24.22.3`; this host's mise node (`node = "24"`)
+  is 24.21.0, so `npx renovate --platform=local` exits 1 ("Unsupported node environment")
+  after printing its lookup. `mise upgrade node` should fix it (not run). `make
+  renovate-validate` passes as is.
+- **Unchanged rules:** `k8s/golang-web.yaml` pins 0.0.5; deploy `main`, never a release tag;
+  after every release, merge Renovate's `golang-web image` PR yourself once its `static-check`
+  (`make check-image-pin`) is green, and never `--admin` it past a red one. vks door A stays
+  ClusterIP + port-forward.
 
 ## Next
 
 0. **In progress since 2026-10-10: the `vks/` end-to-end story.** Plan, decisions and phases:
    [vks/PLAN.md](vks/PLAN.md). Start at the first phase not marked done there.
-1. **Read the first CI run that lands on Ubuntu 26** (`ubuntu-latest` moves from 2026-10-19,
-   rolled out over time). Every job of the 2026-10-19 runs on `main` (#376, #377, #378) still
-   ran on `ubuntu-24.04`. To check a run:
-   `gh run view <id> --log | grep 'Image: ubuntu'`.
+1. **Close two CLAUDE.md backlog entries that have now been seen in production:**
+   *`ubuntu-latest` moves to Ubuntu 26* (run 49470644459 above; the `docker` job on Ubuntu 26
+   moves to item 2), and *A Go release reached go.mod before its Docker image existed* (#497
+   changed all three files in one PR). Keep that entry's "Still open" part (an index pinned
+   before Docker Hub adds arm64) as its own entry.
 2. **At the next tag:** read the `docker` job's `Smoke test` step; it is the first run of
-   `make image-smoke` in CI (local runs only so far). It is also the first release signed with
-   `.mise.toml`'s cosign (3.1.3, installed by mise-action; probed on a runner, never on a tag):
-   the `Check the cosign on PATH` and `Verify the signature` steps must pass, or no tag is
-   published. Then, on Renovate's `golang-web image` PR:
-   `gh pr view <n> --json autoMergeRequest` is null while it is open (first real PR since
-   automerge was turned off), and its `static-check` log shows `check-image-pin` passing for the
-   new version before you merge it.
-3. **At the next Go release:** Renovate should open one `Go toolchain` PR that changes go.mod,
-   `.mise.toml` and the Dockerfile together, after Docker Hub has the image. If it bumps only
-   some of them, the fix in `renovate.json` did not hold; read that PR's branch name first.
+   `make image-smoke` in CI, the first release signed with `.mise.toml`'s cosign (now 3.1.6,
+   installed by mise-action), and the first `docker` job on Ubuntu 26. The `Check the cosign
+   on PATH` and `Verify the signature` steps must pass, or no tag is published. Then, on
+   Renovate's `golang-web image` PR: `gh pr view <n> --json autoMergeRequest` is null while it
+   is open, and its `static-check` log shows `check-image-pin` passing for the new version
+   before you merge it.
+3. **When a C4-PlantUML release includes #422:** bump `C4_PLANTUML_VERSION` and the `.puml`
+   `!include` URL to it, delete the PlantUML cap in `renovate.json`, then on Renovate's PlantUML
+   PR run `make diagrams` and check the PNG has no banner before committing.
+   Watch: `gh pr view 422 --repo plantuml-stdlib/C4-PlantUML --json state`.
 4. **Next README walk** (needs the owner's machines). These paths have never been walked:
    - the Debian fallback when `sudo` is missing (`su -c …`);
    - a bare Mac, from the Homebrew installer on;
