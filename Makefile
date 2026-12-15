@@ -58,7 +58,9 @@ RENOVATE_VERSION    := 45.0.2
 # PlantUML renderer for docs/diagrams/*.puml. Runs as a container (not a mise
 # tool) so no JRE is needed on the host. A new version can change the PNG bytes
 # with no source change, so its Renovate PR fails diagrams-check: on that PR's
-# branch run `make diagrams` and commit docs/diagrams/out/ (#386).
+# branch run `make diagrams` and commit docs/diagrams/out/ (#386). Held below
+# 1.2026.10 by renovate.json: that version draws a deprecation banner into the
+# diagram for C4-PlantUML's variables (plantuml-stdlib/C4-PlantUML#423).
 # renovate: datasource=docker depName=plantuml/plantuml
 PLANTUML_VERSION    := 1.2026.9
 # C4-PlantUML macro library, pinned in each .puml `!include`. MUST be a tagged

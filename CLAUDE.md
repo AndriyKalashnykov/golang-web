@@ -342,6 +342,23 @@ make version        # Print current version tag
       compiles govulncheck into `~/go/pkg/mod`, and restoring the module cache after that
       failed with `tar ... Cannot open: File exists`. Proven with a forced mise cache miss
       in the probe run above: no warning on either image.
+- [ ] **PlantUML is held at 1.2026.9 (2026-12-14).** 1.2026.10 draws a deprecation banner into
+      `docs/diagrams/out/c4-container.png` because C4-PlantUML v2.14.0 declares `NEW_C4_STYLE`,
+      `ROUNDED_STYLE` and `NO_LAY_ROTATE` without `$` (plantuml-stdlib/C4-PlantUML#423, open).
+      PlantUML adds the warning unconditionally, so there is no switch to hide it. `renovate.json`
+      caps `plantuml/plantuml` below 1.2026.10. To close: when a C4-PlantUML release fixes #423,
+      bump `C4_PLANTUML_VERSION` and the `.puml` `!include` to it, delete the cap, then on
+      Renovate's PlantUML PR run `make diagrams` and check the PNG has no banner before committing.
+      Upstream PR #422 is the fix: our diagram rendered under 1.2026.10 against its branch
+      (`6c3c5c9`, with `-DRELATIVE_INCLUDE=1`) has no banner; against v2.14.0 it has one.
+- [ ] **The C4-PlantUML pin covers one file of four (measured 2026-12-14).** `c4-container.puml`
+      includes `v2.14.0/C4_Container.puml`, but without `RELATIVE_INCLUDE` that file includes
+      `C4_Context.puml` (and so `C4.puml`) from upstream **master**. So upstream commits can change
+      `docs/diagrams/out/c4-container.png` with no change here and turn `diagrams-check` red on an
+      unrelated PR; the first likely trigger is #422 merging. `-DRELATIVE_INCLUDE=1` cannot fix it:
+      `./` includes do not resolve against a URL ("cannot include ./C4_Context.puml"). A real pin
+      needs the C4 files at `C4_PLANTUML_VERSION` on disk (vendored, or fetched by `make diagrams`)
+      and rendered with `-DRELATIVE_INCLUDE=1`. Owner decision pending.
 - [ ] `check-env.sh` blind spots, listed in its header: multi-line getenv calls, keys held in
       constants, syscall.Getenv, aliased os imports, third-party env readers, un-`git add`ed files.
 - [x] **Renovate is running again (2026-09-22).** It had been dormant since
