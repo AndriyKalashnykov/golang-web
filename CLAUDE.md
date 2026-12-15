@@ -293,8 +293,8 @@ make version        # Print current version tag
       `ps -q` 2.4-8.4 s; on a bare runner `info` reached 22.7 s. The fix: the check runs
       `ps -q` and its limit is 60 s. Not proven: how long `ps -q` can take on a bad evening
       (podman's first-run storage check is still paid), which is why the limit was raised too.
-- [ ] **A Go release reached go.mod before its Docker image existed (2026-10-20; fixed, not yet
-      seen in production).** Go 1.27.3: Renovate's #384 opened at 02:16 UTC with go.mod and
+- [x] **A Go release reached go.mod before its Docker image existed (2026-10-20; fixed, seen in
+      production 2026-12-15).** Go 1.27.3: Renovate's #384 opened at 02:16 UTC with go.mod and
       `.mise.toml` bumped (both read go.dev) but not the Dockerfile, because Docker Hub pushed
       `golang:1.27.3` only at 04:26; `check-toolchain-alignment` failed and the PR sat blocked
       until the Dockerfile was bumped by hand on its branch. Grouping could not help: a group puts
@@ -304,18 +304,20 @@ make version        # Print current version tag
       source, Docker Hub's `golang` tags (a custom manager; the gomod and mise `go` lookups are
       off), and the Tool versions rule's 3-day wait excludes them. Measured with renovate 44.165.1
       (`--dry-run=lookup`, all three set back to 1.27.2): all three proposed 1.27.3 in
-      `renovate/go-toolchain`. To close this entry: the next Go release opens one PR with all
-      three files, after its image exists.
-      Still open (adversarial review, 2026-10-20): Docker Hub adds each architecture to a tag's
-      index as it finishes, so a PR opened right after the tag appears may pin an index without
-      arm64. CI would not see it (the builder runs on `$BUILDPLATFORM`; the `docker` job is
+      `renovate/go-toolchain`. Seen in production on Go 1.27.5: Renovate's #497 (2026-12-15
+      02:49 UTC) changed go.mod, `.mise.toml` and the Dockerfile in one `renovate/go-toolchain`
+      PR, with the image's multi-arch index (amd64 and arm64) pinned. It auto-closed because
+      #495 had made the same change by hand a minute earlier (`main` was red on `vulncheck`).
+- [ ] **A Go bump can pin an index without arm64 (adversarial review, 2026-10-20).** Docker Hub
+      adds each architecture to a tag's index as it finishes, so a PR opened right after the
+      tag appears may pin an index without arm64. CI would not see it (the builder runs on `$BUILDPLATFORM`; the `docker` job is
       tag-only). A `minimumReleaseAge` on the Go toolchain rule was tried and not shipped: a local
       `--dry-run=lookup` proposed 1.27.3 with "1 day" and with "6 hours" alike, so its effect
       cannot be measured locally, and if Docker Hub gives no release time the default
       `timestamp-required` would hold Go for ever. What would settle it: a check that the pinned
       index lists linux/amd64 and linux/arm64. Also unguarded: the two regexes need `X.Y.Z`
       (a `go 1.28` line drops the pin silently), and `go mod tidy` no longer runs on a Go bump.
-- [ ] **`ubuntu-latest` moves to Ubuntu 26 from 2026-10-19** (notice on every CI run;
+- [x] **`ubuntu-latest` moves to Ubuntu 26 from 2026-10-19** (notice on every CI run;
       actions/runner-images#14748). All four CI jobs and the cleanup jobs use `ubuntu-latest`,
       so the runner's preinstalled tools change under them without a commit here. What depends
       on the runner rather than on `.mise.toml`: podman (4.9.3 today; `static-check` runs
@@ -327,10 +329,12 @@ make version        # Print current version tag
       without push, cosign install). Not run on Ubuntu 26: the push, `cosign sign`/`verify`
       and the tagging, which need a real tag. Ubuntu 26.04.1 ships podman 5.7.0 (24.04:
       4.9.3), Docker 29.4.2 (28.0.4), perl 5.40.1 (5.38.2), buildx 0.37.1 on both.
-      Still open until the label really moves: read the first `ubuntu-latest` run on
-      Ubuntu 26. To hold the old image, use `runs-on: ubuntu-24.04`. To move early,
-      `runs-on: ubuntu-26.04` fails `make lint-ci` today: actionlint 1.7.12 does not know
-      that label.
+      **The label has moved (seen 2026-12-15):** every CI run on `main` still on record (five,
+      all 2026-12-15; older runs are deleted, so the date of the move is not known) ran on
+      `ubuntu-26.04` and passed. Run 49470644459: `static-check`, `build` and `test` on
+      `ubuntu-26.04`, podman 5.7.0, `diagrams-check` passed. Not yet run on Ubuntu 26: the
+      tag-only `docker` job (push, `cosign sign`/`verify`, tagging); read it at the next tag.
+      To hold the old image, use `runs-on: ubuntu-24.04`.
 - [x] **mise binary pinned in CI (2026-10-01):** `MISE_VERSION` in `ci.yml`'s `env:`, passed to
       all three `jdx/mise-action` steps. Without it, mise-action v5 picked the newest mise at
       least 24 h old on each run and reinstalled over the cached one with the warning
